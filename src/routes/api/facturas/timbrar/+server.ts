@@ -439,7 +439,16 @@ export const POST: RequestHandler = async (event) => {
     let emailError = null;
     let recordatorioId: number | null = null;
 
-    if (factura.ClienteEmail) {
+    // PAUSA TEMPORAL: no enviar el correo automático al timbrar durante diciembre 2026.
+    // A partir del 1 de enero de 2027 se vuelve a enviar solo. Para reactivarlo antes,
+    // cambiar la fecha a una pasada o borrar este bloque.
+    const PAUSAR_CORREO_TIMBRADO_HASTA = new Date('2027-01-01T00:00:00-06:00');
+    const correoPausado = new Date() < PAUSAR_CORREO_TIMBRADO_HASTA;
+    if (correoPausado) {
+      console.log(`[TIMBRADO] Correo automático en pausa hasta ${PAUSAR_CORREO_TIMBRADO_HASTA.toISOString()} (facturaId=${facturaId})`);
+    }
+
+    if (factura.ClienteEmail && !correoPausado) {
       const nombreCliente = factura.ClienteRazonSocial;
       const numeroFactura = numeroFacturaFacturapi || factura.numero_factura;
       const asuntoCorreo = `Factura ${numeroFactura} - ${nombreCliente}`;
